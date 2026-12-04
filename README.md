@@ -1,0 +1,1 @@
+REST API built with FastAPI, SQLAlchemy and PostgreSQL.
