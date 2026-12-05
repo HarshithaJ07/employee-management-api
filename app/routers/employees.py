@@ -25,3 +25,14 @@ def create_employee(employee: schemas.EmployeeCreate, db: Session = Depends(get_
     db.commit()
     db.refresh(db_employee)
     return db_employee
+
+@router.get("/{employee_id}", response_model=schemas.EmployeeOut)
+def get_employee_by_id(employee_id: int, db: Session = Depends(get_db)):
+    employee = db.query(models.Employee).filter(models.Employee.id == employee_id).first()
+    if not employee:
+        raise HTTPException(
+            status_code=404,
+            detail="User not Found"
+        )
+    return employee
+
