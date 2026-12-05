@@ -1,23 +1,31 @@
-from fastapi import FastAPI, Depends
+from fastapi import Depends, FastAPI
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-from app.database import get_db, engine, Base
-from app import models
-from app.routers import employees
+from app.database import get_db
+from app.routers import auth, departments, employees
 
-Base.metadata.create_all(bind=engine)
+# Tables are created and updated by Alembic migrations (alembic upgrade head),
+# not by Base.metadata.create_all().
 
-app = FastAPI(title="Employee Management System API", version="1.0.0")
+app = FastAPI(
+    title="Employee Management System API",
+    version="1.0.0",
+    description="REST API for managing employees and departments, built with FastAPI, "
+    "SQLAlchemy and PostgreSQL. Log in via /auth/login and use the Authorize button.",
+)
+
+app.include_router(auth.router)
+app.include_router(departments.router)
 app.include_router(employees.router)
 
 
-@app.get("/")
+@app.get("/", tags=["Health"])
 def root():
     return {"message": "Employee Management System API is running"}
 
 
-@app.get("/health")
+@app.get("/health", tags=["Health"])
 def health_check(db: Session = Depends(get_db)):
     db.execute(text("SELECT 1"))
     return {"status": "ok", "database": "connected"}
