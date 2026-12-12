@@ -2,13 +2,18 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
+from app.auth import get_current_user
 
 from app.database import get_db
 from app.models import Department
 from app.schemas import DepartmentRead, DepartmentAdd, EmployeeRead
 
 
-router = APIRouter(prefix="/departments", tags=["Department"])
+router = APIRouter(
+    prefix="/departments",
+    tags=["Departments"],
+    dependencies=[Depends(get_current_user)],
+)
 
 @router.get("/", response_model=list[DepartmentRead])
 def get_departments( db: Session = Depends(get_db)):
