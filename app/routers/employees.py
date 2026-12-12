@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 from app.auth import get_current_user
+from app.auth import get_current_user, require_admin
 
 from app.database import get_db
 from app.models import Department, Employee
@@ -86,7 +87,7 @@ def partial_update_employee(id: int, employee_data: EmployeeUpdate, db: Session 
     return employee
 
 
-@router.delete("/{id}")
+@router.delete("/{id}", dependencies=[Depends(require_admin)])
 def delete_employee(id: int, db: Session = Depends(get_db)):
     employee = get_employee_or_404(id, db)
     db.delete(employee)
