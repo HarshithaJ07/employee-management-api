@@ -30,7 +30,7 @@ class EmployeeUpdate(BaseModel):
     email: EmailStr | None = None
 
 class DepartmentAdd(BaseModel):
-    name: str = Field(min_length=3, max_length=50)
+    name: str = Field(min_length=1, max_length=50)
 
 class DepartmentRead(BaseModel):
     id: int
